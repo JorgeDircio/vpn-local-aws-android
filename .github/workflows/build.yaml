@@ -35,7 +35,10 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp $(find main/build/outputs/apk -name '*universal*.apk' | head -1) out/vpn-local-aws.apk
+          find main/build/outputs/apk -name '*.apk'
+          APK=$(find main/build/outputs/apk -name '*universal*.apk' | head -1)
+          [ -z "$APK" ] && APK=$(find main/build/outputs/apk -name '*.apk' | head -1)
+          cp "$APK" out/vpn-local-aws.apk
           ls -la out
       - name: Archive apk artifact
         uses: actions/upload-artifact@v4
