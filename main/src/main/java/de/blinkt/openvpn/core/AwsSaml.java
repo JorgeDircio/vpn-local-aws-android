@@ -58,6 +58,8 @@ public final class AwsSaml {
     private static String sPendingPassword;
     private static CredentialsSink sWaitingSink;
     private static boolean sLoginInProgress;
+    private static long sLoginStarted;
+    private static final long LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
     private static String sSessionId;
     private static Thread sServerThread;
     private static ServerSocket sServerSocket;
@@ -74,7 +76,7 @@ public final class AwsSaml {
                 sPendingPassword = null;
                 sLoginInProgress = false;
                 sWaitingSink = null;
-            } else if (sLoginInProgress) {
+            } else if (sLoginInProgress && System.currentTimeMillis() - sLoginStarted < LOGIN_TIMEOUT_MS) {
                 VpnStatus.logInfo("AWS SAML: esperando el inicio de sesion en el navegador");
                 sWaitingSink = sink;
                 return;
@@ -102,7 +104,10 @@ public final class AwsSaml {
             sSessionId = sid;
             sPendingPassword = null;
             sLoginInProgress = true;
+            sLoginStarted = System.currentTimeMillis();
+            sWaitingSink = null;
         }
+        VpnStatus.logInfo("AWS SAML: URL de inicio de sesion: " + url);
         VpnStatus.logInfo("AWS SAML: se requiere inicio de sesion SSO");
         if (!startServer()) {
             synchronized (LOCK) {

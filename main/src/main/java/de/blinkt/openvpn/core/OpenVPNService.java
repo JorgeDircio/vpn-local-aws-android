@@ -674,6 +674,9 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
             return;
         }
 
+        // A new start of the VPN starts a fresh AWS SAML login
+        AwsSaml.reset();
+
         mProfile = vp;
         ProfileManager.setConnectedVpnProfile(this, vp);
         VpnStatus.setConnectedVPNProfile(vp.getUUIDString());
